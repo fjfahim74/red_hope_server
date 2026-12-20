@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { ItemRoutes } from "../modules/item/item.route";
+import { DonationRequestRoutes } from "../modules/donationRequest/donationRequest.route";
 
 const router = Router();
 
@@ -12,6 +13,10 @@ const moduleRoutes: ModuleRoute[] = [
     {
         path: "/items",
         route: ItemRoutes,
+    },
+    {
+        path: "/donation-requests",
+        route: DonationRequestRoutes,
     },
 ];
 

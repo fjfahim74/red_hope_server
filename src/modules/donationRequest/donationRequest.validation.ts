@@ -38,6 +38,12 @@ export const donationRequestIdParamSchema = z
     })
     .strict();
 
+export const updateDonationStatusSchema = z
+    .object({
+        status: z.enum(["done", "canceled"]),
+    })
+    .strict();
+
 export type CreateDonationRequestInput = z.infer<
     typeof createDonationRequestSchema
 >;
@@ -48,4 +54,8 @@ export type UpdateDonationRequestInput = z.infer<
 
 export type DonationRequestIdParam = z.infer<
     typeof donationRequestIdParamSchema
+>;
+
+export type UpdateDonationStatusInput = z.infer<
+    typeof updateDonationStatusSchema
 >;
