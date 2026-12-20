@@ -2,6 +2,7 @@ import { Router } from "express";
 import { ItemRoutes } from "../modules/item/item.route";
 import { DonationRequestRoutes } from "../modules/donationRequest/donationRequest.route";
 import { AdminRoutes } from "../modules/admin/admin.route";
+import { DonorRoutes } from "../modules/donor/donor.route";
 
 const router = Router();
 
@@ -22,6 +23,10 @@ const moduleRoutes: ModuleRoute[] = [
     {
         path: "/admin",
         route: AdminRoutes,
+    },
+    {
+        path: "/donors",
+        route: DonorRoutes,
     },
 ];
 
