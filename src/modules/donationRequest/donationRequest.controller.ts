@@ -103,6 +103,18 @@ const updateDonationStatus = catchAsync(async (req: Request, res: Response) => {
     });
 });
 
+const getAllDonationRequests = catchAsync(
+    async (_req: Request, res: Response) => {
+        const result = await DonationRequestService.getAllDonationRequests();
+
+        sendResponse(res, {
+            statusCode: 200,
+            message: "All donation requests retrieved successfully",
+            data: result,
+        });
+    }
+);
+
 export const DonationRequestController = {
     createDonationRequest,
     getPublicDonationRequests,
@@ -112,4 +124,5 @@ export const DonationRequestController = {
     deleteDonationRequest,
     donateToRequest,
     updateDonationStatus,
+    getAllDonationRequests,
 };

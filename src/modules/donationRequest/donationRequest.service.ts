@@ -57,6 +57,12 @@ const getPublicDonationRequests = async () => {
         .lean();
 };
 
+const getAllDonationRequests = async () => {
+    return DonationRequest.find({})
+        .sort({ createdAt: -1 })
+        .lean();
+};
+
 const getDonationRequestById = async (id: string) => {
     const request = await DonationRequest.findById(id).lean();
 
@@ -88,8 +94,12 @@ const updateDonationRequest = async (
         throw new AppError(403, "You cannot update this request", ERROR_CODES.FORBIDDEN);
     }
 
-    if (request.donationStatus !== "pending") {
-        throw new AppError(400, "Only pending requests can be edited", ERROR_CODES.FORBIDDEN);
+    if (user.role !== "admin" && request.donationStatus !== "pending") {
+        throw new AppError(
+            400,
+            "Only pending requests can be edited",
+            ERROR_CODES.FORBIDDEN
+        );
     }
 
     Object.assign(request, payload);
@@ -181,8 +191,14 @@ const updateDonationStatus = async (
     status: DonationStatus,
     user: RequestUser
 ) => {
-    if (!["done", "canceled"].includes(status)) {
-        throw new AppError(400, "Invalid donation status", ERROR_CODES.VALIDATION_ERROR);
+    if (
+        !["pending", "inprogress", "done", "canceled"].includes(status)
+    ) {
+        throw new AppError(
+            400,
+            "Invalid donation status",
+            ERROR_CODES.VALIDATION_ERROR
+        );
     }
 
     const request = await DonationRequest.findById(id);
@@ -197,8 +213,15 @@ const updateDonationStatus = async (
         throw new AppError(403, "You cannot update this request", ERROR_CODES.FORBIDDEN);
     }
 
-    if (request.donationStatus !== "inprogress") {
-        throw new AppError(400, "Only in-progress requests can be completed or canceled", ERROR_CODES.FORBIDDEN);
+    if (
+        user.role !== "admin" &&
+        request.donationStatus !== "inprogress"
+    ) {
+        throw new AppError(
+            400,
+            "Only in-progress requests can be completed or canceled",
+            ERROR_CODES.FORBIDDEN
+        );
     }
 
     request.donationStatus = status;
@@ -216,4 +239,5 @@ export const DonationRequestService = {
     deleteDonationRequest,
     donateToRequest,
     updateDonationStatus,
+    getAllDonationRequests,
 };

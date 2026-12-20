@@ -17,6 +17,14 @@ const router = Router();
 // Public donation requests
 router.get("/", DonationRequestController.getPublicDonationRequests);
 
+// All donation requests - Admin only
+router.get(
+    "/admin/all",
+    authenticate,
+    authorizeRoles("admin"),
+    DonationRequestController.getAllDonationRequests
+);
+
 // Create request - active donors only
 router.post(
     "/",

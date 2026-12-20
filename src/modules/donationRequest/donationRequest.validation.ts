@@ -40,7 +40,7 @@ export const donationRequestIdParamSchema = z
 
 export const updateDonationStatusSchema = z
     .object({
-        status: z.enum(["done", "canceled"]),
+        status: z.enum(["pending", "inprogress", "done", "canceled"]),
     })
     .strict();
 
