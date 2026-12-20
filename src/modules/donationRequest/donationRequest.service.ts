@@ -114,33 +114,67 @@ const deleteDonationRequest = async (id: string, user: RequestUser) => {
     return request.toObject();
 };
 
+
 const donateToRequest = async (id: string, user: RequestUser) => {
     if (user.role !== "donor") {
-        throw new AppError(403, "Only donors can donate", ERROR_CODES.FORBIDDEN);
+        throw new AppError(
+            403,
+            "Only donors can donate",
+            ERROR_CODES.FORBIDDEN
+        );
     }
 
-    const request = await DonationRequest.findById(id);
+    const donorName = await getUserName(user.id);
 
-    if (!request) {
-        throw new AppError(404, "Donation request not found", ERROR_CODES.NOT_FOUND);
+    // Only one donor can change a pending request to inprogress.
+    const updatedRequest = await DonationRequest.findOneAndUpdate(
+        {
+            _id: id,
+            donationStatus: "pending",
+            requesterId: { $ne: user.id },
+        },
+        {
+            $set: {
+                donationStatus: "inprogress",
+                donorName,
+                donorEmail: user.email,
+            },
+        },
+        {
+            new: true,
+            runValidators: true,
+        }
+    );
+
+    if (updatedRequest) {
+        return updatedRequest.toObject();
     }
 
-    if (request.requesterId === user.id) {
-        throw new AppError(400, "You cannot donate to your own request", ERROR_CODES.FORBIDDEN);
+    const existingRequest = await DonationRequest.findById(id);
+
+    if (!existingRequest) {
+        throw new AppError(
+            404,
+            "Donation request not found",
+            ERROR_CODES.NOT_FOUND
+        );
     }
 
-    if (request.donationStatus !== "pending") {
-        throw new AppError(400, "This request is no longer available", ERROR_CODES.FORBIDDEN);
+    if (existingRequest.requesterId === user.id) {
+        throw new AppError(
+            400,
+            "You cannot donate to your own request",
+            ERROR_CODES.FORBIDDEN
+        );
     }
 
-    request.donationStatus = "inprogress";
-    request.donorName = await getUserName(user.id);
-    request.donorEmail = user.email;
-
-    await request.save();
-
-    return request.toObject();
+    throw new AppError(
+        400,
+        "This request is no longer available",
+        ERROR_CODES.FORBIDDEN
+    );
 };
+
 
 const updateDonationStatus = async (
     id: string,
