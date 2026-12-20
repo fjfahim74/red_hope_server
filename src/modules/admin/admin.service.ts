@@ -21,7 +21,7 @@ const getOverview = async () => {
     return {
         totalUsers,
         totalDonationRequests,
-        totalFunding: 0,
+        totalFunding: null,
         requestsByStatus: requestsByStatus.map((item) => ({
             status: item._id,
             count: item.count,
@@ -86,15 +86,24 @@ const updateUser = async (
         throw new AppError(400, "Invalid status", ERROR_CODES.VALIDATION_ERROR);
     }
 
-    if (!payload.role && !payload.status) {
+    if (payload.role === undefined && payload.status === undefined) {
         throw new AppError(400, "Nothing to update", ERROR_CODES.VALIDATION_ERROR);
+    }
+    const updateFields: Record<string, string> = {};
+
+    if (payload.role !== undefined) {
+        updateFields.role = payload.role;
+    }
+
+    if (payload.status !== undefined) {
+        updateFields.status = payload.status;
     }
 
     const result = await usersCollection().updateOne(
         { _id: new mongoose.Types.ObjectId(id) },
         {
             $set: {
-                ...payload,
+                ...updateFields,
                 updatedAt: new Date(),
             },
         }

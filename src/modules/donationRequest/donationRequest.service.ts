@@ -186,14 +186,13 @@ const donateToRequest = async (id: string, user: RequestUser) => {
 };
 
 
+
 const updateDonationStatus = async (
     id: string,
     status: DonationStatus,
     user: RequestUser
 ) => {
-    if (
-        !["pending", "inprogress", "done", "canceled"].includes(status)
-    ) {
+    if (!["pending", "inprogress", "done", "canceled"].includes(status)) {
         throw new AppError(
             400,
             "Invalid donation status",
@@ -204,24 +203,37 @@ const updateDonationStatus = async (
     const request = await DonationRequest.findById(id);
 
     if (!request) {
-        throw new AppError(404, "Donation request not found", ERROR_CODES.NOT_FOUND);
+        throw new AppError(
+            404,
+            "Donation request not found",
+            ERROR_CODES.NOT_FOUND
+        );
     }
 
     const isOwner = request.requesterId === user.id;
 
+    // Donors can only update their own requests
     if (user.role === "donor" && !isOwner) {
-        throw new AppError(403, "You cannot update this request", ERROR_CODES.FORBIDDEN);
-    }
-
-    if (
-        user.role !== "admin" &&
-        request.donationStatus !== "inprogress"
-    ) {
         throw new AppError(
-            400,
-            "Only in-progress requests can be completed or canceled",
+            403,
+            "You cannot update this request",
             ERROR_CODES.FORBIDDEN
         );
+    }
+
+    // Volunteers and donors can only mark in-progress requests
+    // as done or canceled. Admins have full control.
+    if (user.role !== "admin") {
+        if (
+            request.donationStatus !== "inprogress" ||
+            !["done", "canceled"].includes(status)
+        ) {
+            throw new AppError(
+                403,
+                "Only in-progress requests can be marked done or canceled",
+                ERROR_CODES.FORBIDDEN
+            );
+        }
     }
 
     request.donationStatus = status;
@@ -229,6 +241,7 @@ const updateDonationStatus = async (
 
     return request.toObject();
 };
+
 
 export const DonationRequestService = {
     createDonationRequest,
