@@ -6,6 +6,7 @@ import {
     CreateDonationRequestInput,
     UpdateDonationRequestInput,
     DonationRequestIdParam,
+    UpdateDonationStatusInput,
 } from "./donationRequest.validation";
 import { DonationStatus } from "./donationRequest.interface";
 
@@ -87,7 +88,7 @@ const donateToRequest = catchAsync(async (req: Request, res: Response) => {
 
 const updateDonationStatus = catchAsync(async (req: Request, res: Response) => {
     const { id } = req.validated?.params as DonationRequestIdParam;
-    const { status } = req.body as { status: DonationStatus };
+    const { status } = req.validated?.body as UpdateDonationStatusInput;
 
     const result = await DonationRequestService.updateDonationStatus(
         id,
