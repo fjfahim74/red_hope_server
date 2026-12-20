@@ -1,4 +1,5 @@
 
+import mongoose from "mongoose";
 import { NextFunction, Request, Response } from "express";
 import env from "../config/env";
 import { ERROR_CODES } from "../constants/errorCodes";
@@ -50,7 +51,6 @@ export const authenticate = async (
         }
 
         const token = authHeader.slice(7);
-
         const { jwtVerify } = await getJose();
 
         const { payload } = await jwtVerify(token, await getJwks(), {
@@ -61,12 +61,7 @@ export const authenticate = async (
         if (
             typeof payload.sub !== "string" ||
             typeof payload.email !== "string" ||
-            !["donor", "volunteer", "admin"].includes(
-                payload.role as string
-            ) ||
-            !["active", "blocked"].includes(
-                payload.status as string
-            )
+            !mongoose.Types.ObjectId.isValid(payload.sub)
         ) {
             throw new AppError(
                 401,
@@ -75,19 +70,36 @@ export const authenticate = async (
             );
         }
 
-        if (payload.status !== "active") {
+        const user = await mongoose.connection
+            .collection("users")
+            .findOne({
+                _id: new mongoose.Types.ObjectId(payload.sub),
+            });
+
+        if (!user) {
             throw new AppError(
-                403,
-                "Your account is blocked",
-                ERROR_CODES.FORBIDDEN
+                401,
+                "User account not found",
+                ERROR_CODES.AUTH_UNAUTHORIZED
+            );
+        }
+
+        if (
+            !["donor", "volunteer", "admin"].includes(user.role) ||
+            !["active", "blocked"].includes(user.status)
+        ) {
+            throw new AppError(
+                401,
+                "Invalid user account",
+                ERROR_CODES.AUTH_UNAUTHORIZED
             );
         }
 
         req.user = {
             id: payload.sub,
-            email: payload.email,
-            role: payload.role as "donor" | "volunteer" | "admin",
-            status: payload.status as "active" | "blocked",
+            email: user.email,
+            role: user.role,
+            status: user.status,
         };
 
         next();
