@@ -9,6 +9,7 @@ const usersCollection = () => mongoose.connection.collection("users");
 
 const getFunds = async () => {
     return Funding.find({ paymentStatus: "paid" })
+        .select("donorName donorImage amount currency createdAt")
         .sort({ createdAt: -1 })
         .lean();
 };
