@@ -7,7 +7,9 @@ import { Funding } from "../funding/funding.model";
 const usersCollection = () => mongoose.connection.collection("users");
 
 const getOverview = async () => {
-    const totalUsers = await usersCollection().countDocuments();
+    const totalUsers = await usersCollection().countDocuments({
+        role: "donor",
+    });
     const totalDonationRequests = await DonationRequest.countDocuments();
     const fundingResult = await Funding.aggregate([
         { $match: { paymentStatus: "paid" } },
