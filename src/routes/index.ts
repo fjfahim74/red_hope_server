@@ -4,6 +4,7 @@ import { DonationRequestRoutes } from "../modules/donationRequest/donationReques
 import { AdminRoutes } from "../modules/admin/admin.route";
 import { DonorRoutes } from "../modules/donor/donor.route";
 import { FundingRoutes } from "../modules/funding/funding.route";
+import { ChatRoutes } from "../modules/chat/chat.route";
 
 const router = Router();
 
@@ -32,6 +33,10 @@ const moduleRoutes: ModuleRoute[] = [
     {
         path: "/funding",
         route: FundingRoutes,
+    },
+    {
+        path: "/chats",
+        route: ChatRoutes,
     },
 ];
 

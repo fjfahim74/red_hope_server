@@ -16,6 +16,8 @@ const env = {
     CLIENT_URL: process.env.CLIENT_URL || "http://localhost:3000",
     STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY || "",
     STRIPE_CURRENCY: process.env.STRIPE_CURRENCY || "usd",
+    GEMINI_API_KEY: process.env.GEMINI_API_KEY || "",
+    GEMINI_AI_MODEL: process.env.GEMINI_AI_MODEL || "gemini-3.8-flash",
 };
 
 export default env;
