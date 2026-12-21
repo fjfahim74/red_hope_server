@@ -2,12 +2,19 @@ import mongoose from "mongoose";
 import { AppError } from "../../utils/AppError";
 import { ERROR_CODES } from "../../constants/errorCodes";
 import { DonationRequest } from "../donationRequest/donationRequest.model";
+import { Funding } from "../funding/funding.model";
 
 const usersCollection = () => mongoose.connection.collection("users");
 
 const getOverview = async () => {
     const totalUsers = await usersCollection().countDocuments();
     const totalDonationRequests = await DonationRequest.countDocuments();
+    const fundingResult = await Funding.aggregate([
+        { $match: { paymentStatus: "paid" } },
+        { $group: { _id: null, total: { $sum: "$amount" } } },
+    ]);
+
+    const totalFunding = fundingResult[0]?.total ?? 0;
 
     const requestsByStatus = await DonationRequest.aggregate([
         { $group: { _id: "$donationStatus", count: { $sum: 1 } } },
@@ -21,7 +28,7 @@ const getOverview = async () => {
     return {
         totalUsers,
         totalDonationRequests,
-        totalFunding: null,
+        totalFunding,
         requestsByStatus: requestsByStatus.map((item) => ({
             status: item._id,
             count: item.count,
