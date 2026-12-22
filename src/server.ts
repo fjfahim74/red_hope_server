@@ -1,4 +1,4 @@
-import app from "./app";
+import app from "./application";
 import connectDB from "./config/db";
 import env from "./config/env";
 
