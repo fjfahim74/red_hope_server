@@ -104,6 +104,7 @@ export const authenticate = async (
 
         next();
     } catch (error) {
+        console.error("AUTHENTICATION ERROR:", error);
         if (error instanceof AppError) {
             next(error);
             return;
