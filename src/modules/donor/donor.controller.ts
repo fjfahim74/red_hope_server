@@ -6,7 +6,7 @@ import { DonorService } from "./donor.service";
 import { SearchDonorsInput } from "./donor.validation";
 
 const searchDonors = catchAsync(async (req: Request, res: Response) => {
-    const filters = req.validated?.query as SearchDonorsInput;
+    const filters = res.locals.validated?.query as SearchDonorsInput;
 
     const result = await DonorService.searchDonors(filters);
 

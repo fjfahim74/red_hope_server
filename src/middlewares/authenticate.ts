@@ -36,7 +36,7 @@ const getJwks = async (): Promise<RemoteJwks> => {
 
 export const authenticate = async (
     req: Request,
-    _res: Response,
+    res: Response,
     next: NextFunction
 ): Promise<void> => {
     try {
@@ -95,7 +95,7 @@ export const authenticate = async (
             );
         }
 
-        req.user = {
+        res.locals.user = {
             id: payload.sub,
             email: user.email,
             role: user.role,

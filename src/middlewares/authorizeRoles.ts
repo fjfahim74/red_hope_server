@@ -3,18 +3,17 @@ import { NextFunction, Request, RequestHandler, Response } from "express";
 import { ERROR_CODES } from "../constants/errorCodes";
 import { AppError } from "../utils/AppError";
 
-type UserRole = NonNullable<Request["user"]>["role"];
+type UserRole = NonNullable<Response["locals"]["user"]>["role"];
 
-/**
- * Restricts route access to explicitly allowed user roles.
- */
 export const authorizeRoles = (...allowedRoles: UserRole[]): RequestHandler => {
     return (
-        req: Request,
-        _res: Response,
+        _req: Request,
+        res: Response,
         next: NextFunction
     ): void => {
-        if (!req.user) {
+        const user = res.locals.user;
+
+        if (!user) {
             next(
                 new AppError(
                     401,
@@ -25,7 +24,7 @@ export const authorizeRoles = (...allowedRoles: UserRole[]): RequestHandler => {
             return;
         }
 
-        if (!allowedRoles.includes(req.user.role)) {
+        if (!allowedRoles.includes(user.role)) {
             next(
                 new AppError(
                     403,

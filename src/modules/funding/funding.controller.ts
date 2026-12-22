@@ -19,11 +19,11 @@ const getFunds = catchAsync(async (_req: Request, res: Response) => {
 
 const createCheckoutSession = catchAsync(
     async (req: Request, res: Response) => {
-        const { amount } = req.validated?.body as CreateCheckoutInput;
+        const { amount } = res.locals.validated?.body as CreateCheckoutInput;
 
         const result = await FundingService.createCheckoutSession(
-            req.user!.id,
-            req.user!.email,
+            res.locals.user!.id,
+            res.locals.user!.email,
             amount
         );
 
@@ -37,11 +37,11 @@ const createCheckoutSession = catchAsync(
 
 const verifyCheckoutSession = catchAsync(
     async (req: Request, res: Response) => {
-        const { sessionId } = req.validated?.body as VerifyCheckoutInput;
+        const { sessionId } = res.locals.validated?.body as VerifyCheckoutInput;
 
         const result = await FundingService.verifyCheckoutSession(
             sessionId,
-            req.user!.id
+            res.locals.user!.id
         );
 
         sendResponse(res, {

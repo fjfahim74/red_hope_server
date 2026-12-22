@@ -28,7 +28,7 @@ const updateUser = catchAsync(async (req: Request, res: Response) => {
     const result = await AdminService.updateUser(
         String(req.params.id),
         req.body,
-        req.user!.id
+        res.locals.user!.id
     );
 
     sendResponse(res, {

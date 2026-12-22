@@ -6,15 +6,17 @@ export interface AuthenticatedUser {
     status: "active" | "blocked";
 }
 
+export interface ValidatedData {
+    params?: unknown;
+    query?: unknown;
+    body?: unknown;
+}
+
 declare global {
     namespace Express {
-        interface Request {
+        interface Locals {
             user?: AuthenticatedUser;
-            validated?: {
-                params?: unknown;
-                query?: unknown;
-                body?: unknown;
-            };
+            validated?: ValidatedData;
         }
     }
 }

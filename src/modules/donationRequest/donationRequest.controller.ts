@@ -11,8 +11,8 @@ import {
 import { DonationStatus } from "./donationRequest.interface";
 
 const createDonationRequest = catchAsync(async (req: Request, res: Response) => {
-    const payload = req.validated?.body as CreateDonationRequestInput;
-    const result = await DonationRequestService.createDonationRequest(payload, req.user!);
+    const payload = res.locals.validated?.body as CreateDonationRequestInput;
+    const result = await DonationRequestService.createDonationRequest(payload, res.locals.user!);
 
     sendResponse(res, {
         statusCode: 201,
@@ -32,7 +32,7 @@ const getPublicDonationRequests = catchAsync(async (_req: Request, res: Response
 });
 
 const getDonationRequestById = catchAsync(async (req: Request, res: Response) => {
-    const { id } = req.validated?.params as DonationRequestIdParam;
+    const { id } = res.locals.validated?.params as DonationRequestIdParam;
     const result = await DonationRequestService.getDonationRequestById(id);
 
     sendResponse(res, {
@@ -43,7 +43,7 @@ const getDonationRequestById = catchAsync(async (req: Request, res: Response) =>
 });
 
 const getMyDonationRequests = catchAsync(async (req: Request, res: Response) => {
-    const result = await DonationRequestService.getMyDonationRequests(req.user!.id);
+    const result = await DonationRequestService.getMyDonationRequests(res.locals.user!.id);
 
     sendResponse(res, {
         statusCode: 200,
@@ -53,9 +53,9 @@ const getMyDonationRequests = catchAsync(async (req: Request, res: Response) => 
 });
 
 const updateDonationRequest = catchAsync(async (req: Request, res: Response) => {
-    const { id } = req.validated?.params as DonationRequestIdParam;
-    const payload = req.validated?.body as UpdateDonationRequestInput;
-    const result = await DonationRequestService.updateDonationRequest(id, payload, req.user!);
+    const { id } = res.locals.validatedvalidated?.params as DonationRequestIdParam;
+    const payload = res.locals.validated?.body as UpdateDonationRequestInput;
+    const result = await DonationRequestService.updateDonationRequest(id, payload, res.locals.user!);
 
     sendResponse(res, {
         statusCode: 200,
@@ -65,8 +65,8 @@ const updateDonationRequest = catchAsync(async (req: Request, res: Response) => 
 });
 
 const deleteDonationRequest = catchAsync(async (req: Request, res: Response) => {
-    const { id } = req.validated?.params as DonationRequestIdParam;
-    const result = await DonationRequestService.deleteDonationRequest(id, req.user!);
+    const { id } = res.locals.validated?.params as DonationRequestIdParam;
+    const result = await DonationRequestService.deleteDonationRequest(id, res.locals.user!);
 
     sendResponse(res, {
         statusCode: 200,
@@ -76,8 +76,8 @@ const deleteDonationRequest = catchAsync(async (req: Request, res: Response) => 
 });
 
 const donateToRequest = catchAsync(async (req: Request, res: Response) => {
-    const { id } = req.validated?.params as DonationRequestIdParam;
-    const result = await DonationRequestService.donateToRequest(id, req.user!);
+    const { id } = res.locals.validated?.params as DonationRequestIdParam;
+    const result = await DonationRequestService.donateToRequest(id, res.locals.user!);
 
     sendResponse(res, {
         statusCode: 200,
@@ -87,13 +87,13 @@ const donateToRequest = catchAsync(async (req: Request, res: Response) => {
 });
 
 const updateDonationStatus = catchAsync(async (req: Request, res: Response) => {
-    const { id } = req.validated?.params as DonationRequestIdParam;
-    const { status } = req.validated?.body as UpdateDonationStatusInput;
+    const { id } = res.locals.validated?.params as DonationRequestIdParam;
+    const { status } = res.locals.validated?.body as UpdateDonationStatusInput;
 
     const result = await DonationRequestService.updateDonationStatus(
         id,
         status,
-        req.user!
+        res.locals.user!
     );
 
     sendResponse(res, {

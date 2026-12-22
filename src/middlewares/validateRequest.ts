@@ -1,3 +1,4 @@
+
 import { NextFunction, Request, RequestHandler, Response } from "express";
 import { ERROR_CODES } from "../constants/errorCodes";
 import { AppError, ErrorDetail } from "../utils/AppError";
@@ -19,10 +20,14 @@ export interface RequestValidators {
 export const validateRequest = (
     validators: RequestValidators
 ): RequestHandler => {
-    return async (req: Request, _res: Response, next: NextFunction) => {
+    return async (req: Request, res: Response, next: NextFunction) => {
         try {
             const details: ErrorDetail[] = [];
-            const validated: NonNullable<Request["validated"]> = {};
+            const validated: {
+                params?: unknown;
+                query?: unknown;
+                body?: unknown;
+            } = {};
 
             const parts: Array<keyof RequestValidators> = [
                 "params",
@@ -60,7 +65,7 @@ export const validateRequest = (
                 );
             }
 
-            req.validated = validated;
+            res.locals.validated = validated;
             next();
         } catch (error) {
             next(error);

@@ -10,7 +10,7 @@ import {
 } from "./item.validation";
 
 const createItem = catchAsync(async (req: Request, res: Response) => {
-    const payload = req.validated?.body as CreateItemInput;
+    const payload = res.locals.validated?.body as CreateItemInput;
     const result = await ItemService.createItem(payload);
 
     sendResponse(res, {
@@ -31,7 +31,7 @@ const getAllItems = catchAsync(async (_req: Request, res: Response) => {
 });
 
 const getItemById = catchAsync(async (req: Request, res: Response) => {
-    const { id } = req.validated?.params as ItemIdParam;
+    const { id } = res.locals.validated?.params as ItemIdParam;
     const result = await ItemService.getItemById(id);
 
     sendResponse(res, {
@@ -42,8 +42,8 @@ const getItemById = catchAsync(async (req: Request, res: Response) => {
 });
 
 const updateItem = catchAsync(async (req: Request, res: Response) => {
-    const { id } = req.validated?.params as ItemIdParam;
-    const payload = req.validated?.body as UpdateItemInput;
+    const { id } = res.locals.validated?.params as ItemIdParam;
+    const payload = res.locals.validated?.body as UpdateItemInput;
 
     const result = await ItemService.updateItem(id, payload);
 
@@ -55,7 +55,7 @@ const updateItem = catchAsync(async (req: Request, res: Response) => {
 });
 
 const deleteItem = catchAsync(async (req: Request, res: Response) => {
-    const { id } = req.validated?.params as ItemIdParam;
+    const { id } = res.locals.validated?.params as ItemIdParam;
     const result = await ItemService.deleteItem(id);
 
     sendResponse(res, {

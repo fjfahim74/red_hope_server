@@ -1,14 +1,16 @@
 
-import { NextFunction, Request, RequestHandler, Response } from "express";
+import { NextFunction, RequestHandler, Response } from "express";
 import { ERROR_CODES } from "../constants/errorCodes";
 import { AppError } from "../utils/AppError";
 
 export const requireActive: RequestHandler = (
-    req: Request,
-    _res: Response,
+    _req,
+    res: Response,
     next: NextFunction
 ): void => {
-    if (!req.user) {
+    const user = res.locals.user;
+
+    if (!user) {
         next(
             new AppError(
                 401,
@@ -19,7 +21,7 @@ export const requireActive: RequestHandler = (
         return;
     }
 
-    if (req.user.status !== "active") {
+    if (user.status !== "active") {
         next(
             new AppError(
                 403,
