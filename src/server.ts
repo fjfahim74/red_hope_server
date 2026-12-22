@@ -1,3 +1,4 @@
+import express from "express";
 import app from "./application";
 import connectDB from "./config/db";
 import env from "./config/env";
