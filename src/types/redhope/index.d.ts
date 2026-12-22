@@ -6,14 +6,16 @@ export interface AuthenticatedUser {
     status: "active" | "blocked";
 }
 
-declare module "express-serve-static-core" {
-    interface Request {
-        user?: import("./index").AuthenticatedUser;
-        validated?: {
-            params?: unknown;
-            query?: unknown;
-            body?: unknown;
-        };
+declare global {
+    namespace Express {
+        interface Request {
+            user?: AuthenticatedUser;
+            validated?: {
+                params?: unknown;
+                query?: unknown;
+                body?: unknown;
+            };
+        }
     }
 }
 
