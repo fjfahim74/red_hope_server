@@ -126,10 +126,14 @@ const deleteDonationRequest = async (id: string, user: RequestUser) => {
 
 
 const donateToRequest = async (id: string, user: RequestUser) => {
-    if (user.role !== "donor") {
+    if (
+        user.role !== "donor" &&
+        user.role !== "volunteer" &&
+        user.role !== "admin"
+    ) {
         throw new AppError(
             403,
-            "Only donors can donate",
+            "You are not allowed to donate",
             ERROR_CODES.FORBIDDEN
         );
     }

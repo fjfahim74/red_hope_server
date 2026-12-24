@@ -81,7 +81,7 @@ router.delete(
 router.post(
     "/:id/donate",
     authenticate,
-    authorizeRoles("donor"),
+    authorizeRoles("donor", "volunteer", "admin"),
     requireActive,
     validateRequest({
         params: zodValidator(donationRequestIdParamSchema),
